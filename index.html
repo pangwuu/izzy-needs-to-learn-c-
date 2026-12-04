@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++ in 7 Days</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Inter+Tight:wght@300;700&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h1>C++ in <b>7 days</b></h1>
+          <p>A one-hour-a-day route through learncpp.com for Python and Java developers heading into low-latency trading. Read the lessons, build the exercise, beat the quiz.</p>
+        </div>
+        <div class="xp" aria-live="polite">
+          <div class="lvl" id="lvl">Hello, World</div>
+          <div class="sub" id="xptext">0 XP</div>
+          <div class="bar"><i id="xpbar" style="width:0%"></i></div>
+        </div>
+      </div>
+      <nav class="map" id="map" aria-label="Week map"><div class="fill" id="mapfill"></div></nav>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="wrap" role="tablist">
+      <a href="#plan" data-v="plan">Daily plan</a>
+      <a href="#quiz" data-v="quiz">Quiz</a>
+      <a href="#cheats" data-v="cheats">Python/Java → C++</a>
+      <a href="#setup" data-v="setup">Setup</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="view" id="v-plan">
+      <div class="grid2">
+        <article class="card day" id="day"></article>
+        <aside class="side">
+          <div class="card" id="exercise"></div>
+          <div class="card extra" id="extra"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="v-quiz" hidden>
+      <div class="chips" id="quizpick"></div>
+      <div class="card" id="quizbox"></div>
+    </section>
+
+    <section class="view" id="v-cheats" hidden>
+      <div class="cheat-bar">
+        <div class="row" role="group" aria-label="Compare with">
+          <button class="chip" data-lang="java" aria-pressed="true">vs Java</button>
+          <button class="chip" data-lang="py" aria-pressed="false">vs Python</button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Filter, e.g. map, lambda" aria-label="Filter cheat sheet">
+      </div>
+      <div class="card">
+        <table class="stack" id="cheat"></table>
+      </div>
+    </section>
+
+    <section class="view" id="v-setup" hidden>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <footer class="foot">
+      <span>Lessons link to <a href="https://www.learncpp.com/">learncpp.com</a>. Progress is saved in this browser only.</span>
+      <button class="btn ghost" id="reset">Reset progress</button>
+    </footer>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="card">
+      <h3>Reset all progress?</h3>
+      <p class="why">This clears checked lessons, exercises, XP and quiz scores in this browser.</p>
+      <div class="row">
+        <button class="btn" id="yes">Reset</button>
+        <button class="btn ghost" id="no">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
