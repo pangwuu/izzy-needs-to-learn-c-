@@ -4,6 +4,7 @@
   const KEY = "cpp-week-v1";
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
   const fresh = () => ({ day: 1, lessons: {}, ex: {}, right: {}, best: {}, lang: "java" });
   let S = fresh();
@@ -49,7 +50,7 @@
         <span class="dot">${dayDone(d) ? "✓" : d.n}
           ${f > 0 ? `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="none" stroke="#ff8fa3" stroke-width="3"
             stroke-dasharray="${(f * C).toFixed(1)} ${C.toFixed(1)}" stroke-linecap="round"/></svg>` : ""}</span>
-        <span>${esc(d.title)}</span></button>`;
+        <span class="lbl">${esc(d.title)}</span></button>`;
     }).join(""));
     let last = 0;
     D.days.forEach((d, i) => { if (dayDone(d)) last = i; });
@@ -72,11 +73,15 @@
       }).join("")}</ul>
       <div class="tip"><b>Skip or skim:</b> ${esc(d.skim)}</div>`;
 
+    const ex = typeof d.exercise === "string" ? { goal: d.exercise, steps: [] } : d.exercise;
+    $("#exercise").classList.toggle("is-done", !!S.ex[d.n]);
     $("#exercise").innerHTML = `
-      <h3>Build it</h3>
-      <p>${esc(d.exercise)}</p>
+      <div class="ex-head"><h3>Build it</h3><span class="badge">${S.ex[d.n] ? "✓ " : ""}+30 XP</span></div>
+      <p class="goal">${fmt(ex.goal)}</p>
+      ${ex.steps.length ? `<ol class="ex-steps">${ex.steps.map((s) => `<li><span>${fmt(s)}</span></li>`).join("")}</ol>` : ""}
+      ${ex.check ? `<div class="tip check"><b>What to notice</b>${fmt(ex.check)}</div>` : ""}
       <div class="row">
-        <button class="btn ${S.ex[d.n] ? "on" : ""}" id="exbtn">${S.ex[d.n] ? "Done ✓ (+30 XP)" : "Mark exercise done"}</button>
+        <button class="btn ${S.ex[d.n] ? "on" : ""}" id="exbtn">${S.ex[d.n] ? "Done ✓" : "Mark exercise done"}</button>
         <a class="btn ghost" href="#quiz" data-quiz="${d.n}" style="text-decoration:none">Day ${d.n} quiz →</a>
       </div>`;
 
@@ -139,7 +144,7 @@
         <span>Question ${Q.i + 1} of ${Q.list.length} · score ${Q.score}</span></div>
       <p class="q">${esc(q.q)}</p>
       ${q.code ? `<pre class="snip"><code>${esc(q.code)}</code></pre>` : ""}
-      <div class="opts">${q.order.map((oi) => `<button class="opt" data-oi="${oi}">${esc(q.o[oi])}</button>`).join("")}</div>
+      <div class="opts">${q.order.map((oi, pos) => `<button class="opt" data-oi="${oi}"><kbd aria-hidden="true">${pos + 1}</kbd><span>${esc(q.o[oi])}</span></button>`).join("")}</div>
       <div id="fb"></div>`;
     Q.answered = false;
   }
@@ -181,7 +186,7 @@
   }
 
   function renderSetup() {
-    $("#steps").innerHTML = D.setup.map((s, i) => `<li class="card"><h3>${esc(s.h)}</h3><p>${esc(s.body)}</p>
+    $("#steps").innerHTML = D.setup.map((s, i) => `<li class="card"><h3>${esc(s.h)}</h3><p>${fmt(s.body)}</p>
       <div class="codebox"><pre><code>${esc(s.code)}</code></pre><button class="copy" data-copy="${i}">Copy</button></div></li>`).join("");
   }
 

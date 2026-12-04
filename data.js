@@ -1,5 +1,5 @@
 // All curriculum content lives here so the plan, quizzes and cheat sheet can be
-// edited without touching app logic. Lesson URLs are from learncpp.com's table of contents.
+// edited without touching app logic. Text in `backticks` renders as inline code. Lesson URLs are from learncpp.com's table of contents.
 const L = "https://www.learncpp.com/cpp-tutorial/";
 
 window.CPP_DATA = {
@@ -20,7 +20,17 @@ window.CPP_DATA = {
         ["4.6", "Fixed-width integers and size_t", "fixed-width-integers-and-size-t/"]
       ],
       skim: "Skip chapter 1's basics (variables, if, loops). You already know them; the syntax is Java's.",
-      exercise: "Make a tiny project: price.h declares double mid(double bid, double ask); price.cpp defines it; main.cpp prints mid(100.0, 100.5). Build it with g++ and then with CMake. Then delete price.cpp from the build and read the linker error: that message is what you will see most often in week one."
+      exercise: {
+        goal: "Split a program across files, then break the build on purpose.",
+        steps: [
+          "Create `price.h` that declares `double mid(double bid, double ask);` inside a header guard.",
+          "Define `mid` in `price.cpp`.",
+          "In `main.cpp`, include `price.h` and print `mid(100.0, 100.5)`.",
+          "Build with `g++ main.cpp price.cpp -o app`, then again with CMake (see the Setup tab).",
+          "Remove `price.cpp` from the build and read the error."
+        ],
+        check: "The compile step succeeds and the link step fails with `undefined reference to mid`. You will see this error more than any other in week one."
+      }
     },
     {
       n: 2,
@@ -38,7 +48,16 @@ window.CPP_DATA = {
         ["12.6", "Pass by const lvalue reference", "pass-by-const-lvalue-reference/"]
       ],
       skim: "Chapter 4 on fundamental types: read only 4.5 (unsigned) if you have spare minutes.",
-      exercise: "Write void printBook(const std::vector<double>& levels) and a second version that takes the vector by value. Add a counter or print in a copy-heavy struct to see when copies happen. Then change one function to take std::string_view and call it with a string literal."
+      exercise: {
+        goal: "See exactly when C++ copies, and how references avoid it.",
+        steps: [
+          "Write `void printBook(const std::vector<double>& levels)`.",
+          "Write a second version that takes the vector by value.",
+          "Make a struct whose copy constructor prints `copied`, and pass it to a by-value and a by-`const&` function.",
+          "Change one function to take `std::string_view` and call it with a string literal."
+        ],
+        check: "The by-value call prints on every call. The `const&` call never does."
+      }
     },
     {
       n: 3,
@@ -55,7 +74,16 @@ window.CPP_DATA = {
         ["19.1", "Dynamic memory allocation with new and delete", "dynamic-memory-allocation-with-new-and-delete/"]
       ],
       skim: "Skip pass-by-address part 2 and pointers-to-pointers for now.",
-      exercise: "Write a function that returns a reference to a local variable, compile with -fsanitize=address, and watch the sanitizer report the bug. Then fix it by returning by value. Finally, write findOrder(id) that returns std::optional<Order> instead of a null pointer."
+      exercise: {
+        goal: "Let the sanitizer catch a dangling reference, then fix it the modern way.",
+        steps: [
+          "Write a function that returns a reference to one of its local variables.",
+          "Compile with `-fsanitize=address`, run it, and read the report.",
+          "Fix it by returning by value.",
+          "Write `findOrder(id)` that returns `std::optional<Order>` instead of a null pointer."
+        ],
+        check: "The compiler probably warned you before ASan did. Treat that warning as an error."
+      }
     },
     {
       n: 4,
@@ -72,7 +100,15 @@ window.CPP_DATA = {
         ["21.13", "Shallow vs. deep copying", "shallow-vs-deep-copying/"]
       ],
       skim: "Access specifiers and getters work like Java; skim 14.5 and 14.6 in two minutes.",
-      exercise: "Write a ScopedTimer class: the constructor stores std::chrono::steady_clock::now(), the destructor prints elapsed microseconds. Put one at the top of a function and confirm it prints even when the function returns early."
+      exercise: {
+        goal: "Build an RAII timer you will reuse for the rest of the week.",
+        steps: [
+          "Write a `ScopedTimer` class whose constructor stores `std::chrono::steady_clock::now()`.",
+          "In the destructor, print the elapsed microseconds.",
+          "Put one at the top of a function that has an early `return`."
+        ],
+        check: "It prints on every exit path, including the early return. That guarantee is RAII."
+      }
     },
     {
       n: 5,
@@ -89,7 +125,16 @@ window.CPP_DATA = {
         ["22.6", "std::shared_ptr", "stdshared_ptr/"]
       ],
       skim: "22.7 (weak_ptr) can wait unless your codebase uses shared_ptr heavily.",
-      exercise: "Store std::unique_ptr<Strategy> objects in a std::vector. Try to copy the vector and read the compiler error, then move it instead. Write the rule of zero version of a class (no custom copy/move/destructor) and explain to yourself why it needs none."
+      exercise: {
+        goal: "Feel the difference between copying and transferring ownership.",
+        steps: [
+          "Store `std::unique_ptr<Strategy>` objects in a `std::vector`.",
+          "Try to copy the vector and read the compiler error.",
+          "Transfer it with `std::move` instead.",
+          "Write a rule-of-zero class: no custom copy, move or destructor."
+        ],
+        check: "The rule-of-zero class needs none because its members (`std::string`, `std::vector`, `std::unique_ptr`) already manage themselves."
+      }
     },
     {
       n: 6,
@@ -106,7 +151,16 @@ window.CPP_DATA = {
         ["13.13", "Class templates", "class-templates/"]
       ],
       skim: "learncpp has no up-to-date chapter on std::map or std::unordered_map; use cppreference for those (linked below).",
-      exercise: "Load 1,000,000 random prices into a std::vector<double> with and without reserve() first, and time both with your ScopedTimer. Then use std::sort with a lambda to sort orders by price descending, and std::unordered_map<int, Order> to look orders up by id."
+      exercise: {
+        goal: "Measure `reserve()`, then use the containers and algorithms you'll see in trading code.",
+        steps: [
+          "Fill a `std::vector<double>` with 1,000,000 random prices, without calling `reserve()`.",
+          "Repeat with `reserve(1'000'000)` first, and time both runs with your `ScopedTimer`.",
+          "Sort orders by price, highest first, with `std::sort` and a lambda.",
+          "Look orders up by id with `std::unordered_map<int, Order>`."
+        ],
+        check: "Compare timings only in a `-O2` build. Debug builds distort them."
+      }
     },
     {
       n: 7,
@@ -122,7 +176,16 @@ window.CPP_DATA = {
         ["18.4", "Timing your code", "timing-your-code/"]
       ],
       skim: "Multiple and virtual inheritance (24.9, 25.8) are rare in trading code; skip them.",
-      exercise: "Sum one million Order prices stored in a std::vector<Order> and in a std::list<Order>, and time both with -O2. The gap you see is cache locality. Then remove noexcept from a move constructor and count how many copies a vector makes as it grows."
+      exercise: {
+        goal: "See cache locality and `noexcept` show up in real numbers.",
+        steps: [
+          "Sum one million `Order` prices stored in a `std::vector<Order>`, then in a `std::list<Order>`.",
+          "Build with `-O2` and time both.",
+          "Remove `noexcept` from `Order`'s move constructor.",
+          "Count how many copies the vector makes as it grows."
+        ],
+        check: "The vector/list gap comes from cache locality. The extra copies come from `std::move_if_noexcept`."
+      }
     }
   ],
 
@@ -275,11 +338,11 @@ window.CPP_DATA = {
   ],
 
   setup: [
-    { h: "Install a compiler", body: "Linux: sudo apt install g++ cmake gdb. macOS: xcode-select --install, then brew install cmake. Windows: use WSL with the Linux steps, or Visual Studio with the C++ workload.", code: "g++ --version\ncmake --version" },
+    { h: "Install a compiler", body: "Linux: `sudo apt install g++ cmake gdb`. macOS: `xcode-select --install`, then `brew install cmake`. Windows: use WSL with the Linux steps, or Visual Studio with the C++ workload.", code: "g++ --version\ncmake --version" },
     { h: "Compile with warnings and sanitizers", body: "These flags turn many silent bugs into loud errors. Keep them on for every exercise this week.", code: "g++ -std=c++20 -Wall -Wextra -Wpedantic -Wshadow \\\n    -g -O0 -fsanitize=address,undefined \\\n    main.cpp -o main" },
-    { h: "Minimal CMake project", body: "Most firms build with CMake (or Bazel). This is enough for all seven days. Save as CMakeLists.txt.", code: "cmake_minimum_required(VERSION 3.20)\nproject(cppweek CXX)\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Wpedantic)\nadd_executable(app main.cpp price.cpp)" },
+    { h: "Minimal CMake project", body: "Most firms build with CMake (or Bazel). This is enough for all seven days. Save as `CMakeLists.txt`.", code: "cmake_minimum_required(VERSION 3.20)\nproject(cppweek CXX)\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_compile_options(-Wall -Wextra -Wpedantic)\nadd_executable(app main.cpp price.cpp)" },
     { h: "Build with CMake", body: "Build in a separate folder so generated files stay out of your source tree.", code: "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug\ncmake --build build\n./build/app" },
-    { h: "Debug with gdb", body: "Break, step and inspect. On macOS use lldb; the commands are nearly the same.", code: "gdb ./build/app\n(gdb) break main\n(gdb) run\n(gdb) next      # step over\n(gdb) print qty\n(gdb) bt        # call stack" },
+    { h: "Debug with gdb", body: "Break, step and inspect. On macOS use `lldb`; the commands are nearly the same.", code: "gdb ./build/app\n(gdb) break main\n(gdb) run\n(gdb) next      # step over\n(gdb) print qty\n(gdb) bt        # call stack" },
     { h: "Benchmark properly", body: "Debug builds are slow. Time only optimised builds or you will measure the wrong thing.", code: "cmake -S . -B rel -DCMAKE_BUILD_TYPE=Release\ncmake --build rel" }
   ]
 };
